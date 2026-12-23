@@ -38,6 +38,15 @@ void DashioProvision::load(void (*_onProvisionCallback)(ConnectionType connectio
     load();
 }
 
+// A password is never printed: **** if one is set, else nothing
+static void printPassword(const char *password) {
+    Serial.println((password[0] != '\0') ? F("****") : F(""));
+}
+
+// Cut to the buffer: a longer field from the app would write past it
+#define COPY_FIELD(dest, str) (str).toCharArray((dest), sizeof(dest))
+static const unsigned int DEVICE_NAME_MAX = sizeof(DeviceData::deviceName) - 1;
+
 void DashioProvision::load(DeviceData *defaultDeviceData, void (*_onProvisionCallback)(ConnectionType connectionType, const String& message, bool commsChanged)) {
     onProvisionCallback = _onProvisionCallback;
     update(defaultDeviceData);
@@ -49,6 +58,9 @@ void DashioProvision::processMessage(MessageData *messageData) {
     case deviceName:
         if (messageData->idStr != "") {
             dashioDevice->name = messageData->idStr;
+            if (dashioDevice->name.length() > DEVICE_NAME_MAX) { // As it's kept, so it's the same after a reset
+                dashioDevice->name.remove(DEVICE_NAME_MAX);
+            }
             save();
             Serial.print(F("Updated Device Name: "));
             Serial.println(dashioDevice->name);
@@ -58,25 +70,25 @@ void DashioProvision::processMessage(MessageData *messageData) {
         }
         break;
     case wifiSetup:
-        messageData->payloadStr.toCharArray(wifiSSID, messageData->payloadStr.length() + 1);
-        messageData->payloadStr2.toCharArray(wifiPassword, messageData->payloadStr2.length() + 1);
+        COPY_FIELD(wifiSSID, messageData->payloadStr);
+        COPY_FIELD(wifiPassword, messageData->payloadStr2);
         save();
         Serial.print(F("Updated WIFI SSID: "));
         Serial.println(wifiSSID);
         Serial.print(F("Updated WIFI Password: "));
-        Serial.println(wifiPassword);
+        printPassword(wifiPassword);
         if (onProvisionCallback != NULL) {
             onProvisionCallback(messageData->connectionType, dashioDevice->getWifiUpdateAckMessage(), true);
         }
         break;
     case dashioSetup:
-        messageData->idStr.toCharArray(dashUserName, messageData->idStr.length() + 1);
-        messageData->payloadStr.toCharArray(dashPassword, messageData->payloadStr.length() + 1);
+        COPY_FIELD(dashUserName, messageData->idStr);
+        COPY_FIELD(dashPassword, messageData->payloadStr);
         save();
         Serial.print(F("Updated Dash username: "));
         Serial.println(dashUserName);
         Serial.print(F("Updated Dash Password: "));
-        Serial.println(dashPassword);
+        printPassword(dashPassword);
         if (onProvisionCallback != NULL) {
             onProvisionCallback(messageData->connectionType, dashioDevice->getDashioUpdateAckMessage(), true);
         }
@@ -96,7 +108,7 @@ void DashioProvision::save() {
     Serial.println(F("User setup saving to Flash"));
     
     DeviceData deviceDataWrite;
-    dashioDevice->name.toCharArray(deviceDataWrite.deviceName, dashioDevice->name.length() + 1);
+    COPY_FIELD(deviceDataWrite.deviceName, dashioDevice->name);
     strcpy(deviceDataWrite.wifiSSID,     wifiSSID);
     strcpy(deviceDataWrite.wifiPassword, wifiPassword);
     strcpy(deviceDataWrite.dashUserName, dashUserName);
@@ -123,11 +135,11 @@ void DashioProvision::load() {
     Serial.print(F("WiFi SSID: "));
     Serial.println(wifiSSID);
     Serial.print(F("WiFi password: "));
-    Serial.println(wifiPassword);
-    Serial.print(F("Dash userame: "));
+    printPassword(wifiPassword);
+    Serial.print(F("Dash username: "));
     Serial.println(dashUserName);
     Serial.print(F("Dash password: "));
-    Serial.println(dashPassword);
+    printPassword(dashPassword);
 }
 
 #endif
