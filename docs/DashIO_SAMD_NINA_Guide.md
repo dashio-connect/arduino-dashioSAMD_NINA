@@ -534,6 +534,16 @@ void sendMessage(ConnectionType connectionType, const String& message) {
 
 <p>This is just the beginning and there is a lot more we can do. Take a look at the examples in the library to see more details.</p>
 
+<h3 id="toc_time">The Time</h3>
+
+<p>Your sketch doesn't need a clock for time graphs: a point sent with <code>getTimeGraphPoint(controlID, lineID, value)</code> carries no time, and the <strong>Dash</strong> app or server stamps it when it arrives. You only need the time to send your own timestamps, for example readings logged earlier. The board has no clock of its own (<code>time()</code> isn't set), but the NINA module gets the time from the internet once the WiFi has joined:</p>
+
+```
+unsigned long now = WiFi.getTime(); // UTC seconds since 1970, or 0 until the NINA module has the time
+```
+
+<p>It can take half a minute or so after the WiFi joins before the time is known.</p>
+
 <h2 id="toc_12">Layout Configuration</h2>
 
 <p><strong>Layout configuration</strong> allows the IoT device to hold a copy of the complete layout of the device as it should appear on the <strong>Dash</strong> app. It includes all infomration for the device, controls (size, colour, style etc.), device views and connections.</p>
