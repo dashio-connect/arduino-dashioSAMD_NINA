@@ -399,6 +399,8 @@ void loop() {
 
 <p>The MQTT connection setup requires the MQTT broker <em>username</em> and <em>password</em>, supplied in the <code>mqtt_con.setup(MQTT_USER, MQTT_PASSWORD);</code> method.</p>
 
+<p>Before your username and password are sent, the NINA WiFi module checks the <strong>Dash</strong> server's certificate: that it's signed by a trusted authority, issued for the server's name, and in date. So your login only ever goes to the real <strong>Dash</strong> server. There's nothing to set up in your sketch for this, but it needs NINA firmware 3.0.0 or later (see Requirements); older firmware doesn't check the date.</p>
+
 <p>We then attach the MQTT connection to the <code>wifi</code> with <code>wifi.attachConnection(&mqtt_con);</code>. This enables to <code>wifi</code> object to control the MQTT connection from here on in.</p>
 
 <p>Finally, we start the WiFi with <code>wifi.begin(WIFI_SSID, WIFI_PASSWORD);</code>, including parameters for the SSID and password.</p>

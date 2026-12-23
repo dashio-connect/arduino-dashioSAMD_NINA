@@ -41,6 +41,7 @@ For previous releases, please refer to <a href="https://github.com/dashio-connec
 - Provisioning no longer prints the WiFi and Dash passwords to the serial monitor: they show as \*\*\*\* (nothing if none is set).
 - A device name, SSID, username or password from the **Dash** app longer than its storage is cut to fit; before, it wrote past the end of its buffer.
 - Fixed the "Dash userame" typo in the serial output.
+- The software guide explains that the NINA module checks the **Dash** server's certificate before the MQTT login is sent (checked with NINA firmware 3.0.2).
 - The **Dash** app sees a changed layout without the sketch raising its layout revision (*CONFIG_REV*), which is now optional: the device identifies its layout by a hash of it (**Dashio** 1.3.0). Software guide updated.
 - From **Dashio** 1.3.0: numbers are sent with 5 significant digits, the same on every board; time graph points are in UTC; *addTableRowColMessage()* updates one cell of a table; with *printMessages* on, passwords in the app's setup messages show as \*\*\*\*.
 - Requires **Dashio** 1.3.0 or later.
