@@ -6,6 +6,8 @@ This guide demonstrates how to make BLE, TCP and MQTT connections to an Arduino 
 
 The boards intended for in this guide are the **Arduino NANO 33 IoT** and **Arduino MKR 1010**, but it may work for other SAMD boards.
 
+**For a new project**, take a look at the **DashioGeneric** library (<a href="https://github.com/dashio-connect/arduino-dashioGeneric">github.com/dashio-connect/arduino-dashioGeneric</a>) and a board it supports: the Raspberry Pi Pico 2 W and Pico W now, with more boards to come. It has the same BLE, TCP and MQTT connections and calls as this library, and encrypts the messages between the <strong>Dash</strong> app and the device over BLE and TCP. This library stays as it is for the Nano 33 IoT and MKR WiFi 1010, with fixes only.
+
 The MQTT connection discussed in this guide is SSL/TLS enabled and we highly recommend that you only use SSL/TLS connections. The <strong>Dash</strong> MQTT server only accepts SSL connections.
 
 <h2 id="toc_1">Getting Started</h2>

@@ -41,6 +41,7 @@ For previous releases, please refer to <a href="https://github.com/dashio-connec
 - Provisioning no longer prints the WiFi and Dash passwords to the serial monitor: they show as \*\*\*\* (nothing if none is set).
 - A device name, SSID, username or password from the **Dash** app longer than its storage is cut to fit; before, it wrote past the end of its buffer.
 - Fixed the "Dash userame" typo in the serial output.
+- The software guide points new projects to the **DashioGeneric** library (Pico 2 W and Pico W now, more boards to come). This library continues with fixes only.
 - The software guide shows how to get the time when a sketch needs it (*WiFi.getTime()*, from the NINA module); time graph points don't need it.
 - The software guide explains that the NINA module checks the **Dash** server's certificate before the MQTT login is sent (checked with NINA firmware 3.0.2).
 - The **Dash** app sees a changed layout without the sketch raising its layout revision (*CONFIG_REV*), which is now optional: the device identifies its layout by a hash of it (**Dashio** 1.3.0). Software guide updated.
