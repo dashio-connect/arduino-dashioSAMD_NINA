@@ -46,6 +46,8 @@ For previous releases, please refer to <a href="https://github.com/dashio-connec
 - The software guide explains that the NINA module checks the **Dash** server's certificate before the MQTT login is sent (checked with NINA firmware 3.0.2).
 - The **Dash** app sees a changed layout without the sketch raising its layout revision (*CONFIG_REV*), which is now optional: the device identifies its layout by a hash of it (**Dashio** 1.3.0). Software guide updated.
 - From **Dashio** 1.3.0: numbers are sent with 5 significant digits, the same on every board; time graph points are in UTC; *addTableRowColMessage()* updates one cell of a table; with *printMessages* on, passwords in the app's setup messages show as \*\*\*\*.
+- Added *enableStoreAndForward()*: at each login the device asks the **Dash** server to hold the app's commands while it's away, and the status callback gets *safEnded* once the held commands have been to the sketch, ready for it to send its states. About 2.1 KB of flash, only in sketches that call it. Software guide updated.
+- Added *enableLayoutUpload()*: when the **Dash** server asks a store and forward device for its layout, it goes in pieces the server acknowledges, so a layout of any size gets there (included in *enableStoreAndForward()*). About 1.8 KB of flash, only in sketches that call it.
 - Requires **Dashio** 1.3.0 or later.
 
 ### 1.3.0 (30 October 2026)

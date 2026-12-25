@@ -288,6 +288,9 @@ void DashioMQTT::sendWhoAnnounce() {
 
 void DashioMQTT::run() {
     mqttClient.poll();
+    if (layoutUpload != nullptr) {
+        layoutUpload(this, nullptr); // A piece of the layout sent again if the server hasn't replied; store and forward
+    }
     if (mqttClient.connected()) {
         if (messageData.messageReceived) {
             messageData.messageReceived = false;
@@ -296,6 +299,10 @@ void DashioMQTT::run() {
                 Serial.println(messageData.getReceivedMessageForPrint(dashioDevice->getControlTypeStr(messageData.control)));
             }
 
+            if ((layoutUpload != nullptr) && layoutUpload(this, &messageData)) {
+                messageData.checkBuffer(); // CFG DASH, or the server's reply to a piece of the layout
+                return;
+            }
             switch (messageData.control) {
             case who:
                 sendMessage(dashioDevice->getWhoMessage());

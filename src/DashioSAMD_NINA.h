@@ -104,6 +104,12 @@ private:
     static void messageReceivedMQTTCallback(int messageSize);
     void hostConnect();
 
+    // enableLayoutUpload() and enableStoreAndForward() (DashioLayoutUploadSAMD.cpp): every received message goes to
+    // layoutUpload first, and run() calls it with nullptr
+    bool (*layoutUpload)(DashioMQTT *mqtt, MessageData *message) = nullptr;
+    static bool handleLayoutUpload(DashioMQTT *mqtt, MessageData *message);
+    static bool handleStoreAndForward(DashioMQTT *mqtt, MessageData *message);
+
 public:
     char *mqttHost = DASH_SERVER;
     uint16_t mqttPort = DASH_PORT;
@@ -118,6 +124,15 @@ public:
     void run();
     void setCallback(void (*processIncomingMessage)(MessageData *connection));
     void end();
+    // New in 1.3.1. The layout goes to the Dash server in pieces it acknowledges, when the server asks for it (a store
+    // and forward device), so a layout of any size reaches it. Call in setup(), before wifi.begin()
+    void enableLayoutUpload();
+    // New in 1.3.1. Store and forward done by the library: at each login it asks the Dash server to hold the Dash
+    // app's commands while the device is away (STE SAF), and once the held commands have been to the incoming
+    // message callback (the server's SAF END, or 5 s without one) the status callback gets safEnded: send your
+    // controls' states then, so the server keeps them. Includes enableLayoutUpload(). Call in setup(), before
+    // wifi.begin()
+    void enableStoreAndForward();
 };
 
 // ---------------------------------------- WiFi ---------------------------------------

@@ -536,6 +536,58 @@ void sendMessage(ConnectionType connectionType, const String& message) {
 
 <p>This is just the beginning and there is a lot more we can do. Take a look at the examples in the library to see more details.</p>
 
+<h3 id="toc_saf">Store and Forward</h3>
+
+<p><strong>New in 1.3.1.</strong> A device that's only on the <strong>Dash</strong> server now and then (to save power, or over a costly connection) can still be controlled from the app while it's away: the server holds the app's commands, sends them when the device next connects, and keeps the device's last states for the app to show. Store and forward is on for a device when its layout's provisioning setup includes <strong>SAF</strong> (set when you export the layout from the <strong>Dash</strong> app) and "Message Store &amp; Forward" is turned on for the device in your Dash account. The library can do its side for you:</p>
+
+<div><pre><code class="language-none">mqtt_con.enableStoreAndForward(); // In setup(), before <code>wifi.begin()</code>
+</code></pre></div>
+
+<p>At each login the device asks the server to hold its commands. The server then sends the held commands (as ordinary messages to your incoming message callback), followed by <code>SAF END</code>. When they're done, the status callback gets <code>safEnded</code>:</p>
+
+<div><pre><code class="language-none">void onStatus(StatusCode statusCode) {
+    if (statusCode == safEnded) {
+        // Every held command has been to processIncomingMessage(): send the states, so the server keeps them
+        mqtt_con.sendMessage(dashDevice.getPackageMessages(allStates()));
+        // A device that connects now and then can go off the server after this
+    }
+}
+
+void setup() {
+    ...
+    dashDevice.setStatusCallback(&amp;onStatus);
+    mqtt_con.enableStoreAndForward();
+    ...
+}
+</code></pre></div>
+
+<p>Here <code>allStates()</code> is your own function that returns every control's message, as your reply to <code>STATUS</code> does.</p>
+
+<p>Things to know:</p>
+
+- The server remembers the request, so it takes effect from the next login. When no <code>SAF END</code> comes within 5 seconds (that first login, store and forward switched off for the device, an older server), <code>safEnded</code> comes anyway, and the serial monitor says so.
+- Reply to each held command as usual (for a knob, send its new value), so the app and the server learn the new state.
+- The server deletes the commands as it sends them, so disconnect only after <code>safEnded</code>.
+- So that the app can show the device while it's offline, the server asks for the layout (see <a href="#toc_layout_upload">below</a>) when it doesn't have a copy. <code>safEnded</code> waits until the layout has been sent, so disconnecting on it doesn't cut the upload off.
+- <code>SAF END</code> still reaches your incoming message callback, as before.
+- It adds about 2.1 KB of flash (the layout upload included), and only to sketches that call <code>enableStoreAndForward()</code>.
+
+<h3 id="toc_layout_upload">Sending the Layout to the Dash Server</h3>
+
+<p><strong>New in 1.3.1.</strong> When the server has no copy of a store and forward device's layout, it asks the device for it. <code>enableStoreAndForward()</code> answers by itself. A sketch that does its own store and forward can call this instead, in <code>setup()</code>, before <code>wifi.begin()</code>:</p>
+
+<div><pre><code class="language-none">mqtt_con.enableLayoutUpload();
+</code></pre></div>
+
+<p>The layout goes to the server in pieces of 1000 characters, each one checked and acknowledged by the server, so a layout of any size gets there.</p>
+
+<p>Without one of these calls the server doesn't get the layout, so a store and forward device should make one.</p>
+
+- The server asks only when it has no copy of this layout, and it keeps a copy for each layout (by the hash that <code>WHO</code> sends). So it asks once, and again only after the layout changes.
+- A piece the server doesn't acknowledge within 4 seconds, or reports as damaged, is sent again, up to 3 times. If it still doesn't get through, the upload stops, and the server asks again the next time the device connects.
+- The serial monitor shows <code>Layout sent to the Dash server</code> when it's done.
+- It adds about 1.8 KB of flash, and only to sketches that call it.
+
 <h3 id="toc_time">The Time</h3>
 
 <p>Your sketch doesn't need a clock for time graphs: a point sent with <code>getTimeGraphPoint(controlID, lineID, value)</code> carries no time, and the <strong>Dash</strong> app or server stamps it when it arrives. You only need the time to send your own timestamps, for example readings logged earlier. The board has no clock of its own (<code>time()</code> isn't set), but the NINA module gets the time from the internet once the WiFi has joined:</p>
