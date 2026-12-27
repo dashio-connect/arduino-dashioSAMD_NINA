@@ -6,7 +6,7 @@ This guide demonstrates how to make BLE, TCP and MQTT connections to an Arduino 
 
 The boards intended for in this guide are the **Arduino NANO 33 IoT** and **Arduino MKR 1010**, but it may work for other SAMD boards.
 
-**For a new project**, take a look at the **DashioGeneric** library (<a href="https://github.com/dashio-connect/arduino-dashioGeneric">github.com/dashio-connect/arduino-dashioGeneric</a>) and a board it supports: the Raspberry Pi Pico 2 W and Pico W now, with more boards to come. It has the same BLE, TCP and MQTT connections and calls as this library, and encrypts the messages between the <strong>Dash</strong> app and the device over BLE and TCP. This library stays as it is for the Nano 33 IoT and MKR WiFi 1010, with fixes only.
+**For a new project**, take a look at the **DashioGeneric** library (<a href="https://github.com/dashio-connect/arduino-dashioGeneric">github.com/dashio-connect/arduino-dashioGeneric</a>) and a board it supports: the Raspberry Pi Pico 2 W, Pico W and Arduino Nano RP2040 Connect now, with more boards to come. It has the same BLE, TCP and MQTT connections and calls as this library, encrypts the messages between the <strong>Dash</strong> app and the device over BLE and TCP, and can log in to the <strong>Dash</strong> server with a device certificate instead of your password. This library stays as it is for the Nano 33 IoT and MKR WiFi 1010, with fixes only.
 
 The MQTT connection discussed in this guide is SSL/TLS enabled and we highly recommend that you only use SSL/TLS connections. The <strong>Dash</strong> MQTT server only accepts SSL connections.
 
@@ -411,7 +411,7 @@ void loop() {
 
 <p>This device is discoverable by the <strong>Dash</strong> app.</p>
 
-<p>In the code above, make sure you replace <strong>yourWiFiSSID</strong> with your WiFi SSID, <strong>yourWiFiPassword</strong> with your WiFI password, <strong>yourMQTTuserName</strong> with you <strong>dash</strong> account username and <strong>yourMQTTpassword</strong> with your <strong>dash</strong> account password. Setup the Arduino IDE serial monitor with 115200 baud and run the code. You will see messages on the Arduino serial monitor, and after a few attempts, your IoT device should connect to your WiFi and then connect to the <strong>dash</strong> MQTT server.</p>
+<p>In the code above, make sure you replace <strong>yourWiFiSSID</strong> with your WiFi SSID, <strong>yourWiFiPassword</strong> with your WiFI password, <strong>yourMQTTuserName</strong> with your <strong>dash</strong> account username and <strong>yourMQTTpassword</strong> with your <strong>dash</strong> account password. Setup the Arduino IDE serial monitor with 115200 baud and run the code. You will see messages on the Arduino serial monitor, and after a few attempts, your IoT device should connect to your WiFi and then connect to the <strong>dash</strong> MQTT server.</p>
 
 <p>Message processing for a MQTT connection is done exactly the same way as for the BLE connection, by adding the <code>processIncomingMessage</code> callback into the MQTT connection during <code>setup</code> function. Our finished code, with Dial and Knob added is:</p>
 
@@ -540,7 +540,7 @@ void sendMessage(ConnectionType connectionType, const String& message) {
 
 <p><strong>New in 1.3.1.</strong> A device that's only on the <strong>Dash</strong> server now and then (to save power, or over a costly connection) can still be controlled from the app while it's away: the server holds the app's commands, sends them when the device next connects, and keeps the device's last states for the app to show. Store and forward is on for a device when its layout's provisioning setup includes <strong>SAF</strong> (set when you export the layout from the <strong>Dash</strong> app) and "Message Store &amp; Forward" is turned on for the device in your Dash account. The library can do its side for you:</p>
 
-<div><pre><code class="language-none">mqtt_con.enableStoreAndForward(); // In setup(), before <code>wifi.begin()</code>
+<div><pre><code class="language-none">mqtt_con.enableStoreAndForward(); // In setup(), before wifi.begin()
 </code></pre></div>
 
 <p>At each login the device asks the server to hold its commands. The server then sends the held commands (as ordinary messages to your incoming message callback), followed by <code>SAF END</code>. When they're done, the status callback gets <code>safEnded</code>:</p>
